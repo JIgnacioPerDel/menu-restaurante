@@ -4,11 +4,14 @@ Carta digital para restaurantes con **pedidos desde la mesa mediante código QR*
 
 Cada mesa tiene su propio QR. El cliente lo escanea, ve la carta en el móvil y envía el pedido directamente a cocina, sin descargar ninguna app ni registrarse. El dueño del local gestiona los pedidos en tiempo real, la carta y las mesas desde un panel privado.
 
+La demo arranca como **Guachinche La Tea**, el restaurante inventado de la web de demostración de Nacho Lab (`demos/web-restaurante`): misma carta y precios, en español, inglés, francés y alemán, con el tema visual «mantel de papel». El negocio es ficticio y la app lo avisa en todas las pantallas del cliente.
+
 ![Java](https://img.shields.io/badge/Java-21-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F) ![Angular](https://img.shields.io/badge/Angular-22-DD0031) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
 
 ## Funcionalidades
 
 **Cliente (móvil)**
+- Carta en **4 idiomas** (español, inglés, francés y alemán): elige el del móvil y se puede cambiar arriba. Lo que el restaurante no haya traducido se muestra en español
 - Carta por categorías con precios y los 14 alérgenos de declaración obligatoria
 - Al abrir el QR la mesa queda identificada automáticamente
 - Carrito con cantidades, notas por plato («sin cebolla») y nota general
@@ -18,7 +21,7 @@ Cada mesa tiene su propio QR. El cliente lo escanea, ve la carta en el móvil y 
 **Dueño del local (panel `/admin`)**
 - Tablero de pedidos en curso (*Pendiente → En preparación → Listo → Servido*) que se refresca solo y resalta los pedidos nuevos
 - Historial de pedidos servidos y cancelados
-- Gestión de categorías y platos; marcar un plato como agotado con un clic
+- Gestión de categorías y platos, con sus traducciones; marcar un plato como agotado con un clic
 - Mesas con su QR: ver, descargar, imprimir y **regenerar** (invalida el QR anterior)
 
 ## Seguridad: separación cliente / panel
@@ -49,7 +52,9 @@ docker compose up -d --build
 | Carta sin mesa (solo lectura) | http://localhost/carta |
 | Panel del restaurante | http://localhost/admin (usuario `admin`, contraseña `admin`) |
 
-Arranca con una carta y 8 mesas de ejemplo. Abre la mesa en una ventana y el panel en otra para ver llegar los pedidos.
+Arranca con la carta de Guachinche La Tea y 8 mesas de ejemplo. Abre la mesa en una ventana y el panel en otra para ver llegar los pedidos. Para ver la carta en otro idioma: http://localhost/mesa/demo?lang=en (o `fr`, `de`).
+
+> **¿Sigue saliendo la carta antigua?** La carta de demo solo se carga si la base de datos está vacía. Si ya habías arrancado una versión anterior, su volumen de Docker conserva la carta vieja. Para empezar de cero: `docker compose down -v` (**borra los datos** de la base de datos local) y otra vez `docker compose up -d --build`.
 
 > **Desde el móvil:** crea un `.env` con `APP_PUBLIC_URL=http://<IP-de-tu-ordenador>`, reinicia con `docker compose up -d` y escanea los QR desde *Mesas y QR*.
 
@@ -89,6 +94,31 @@ cd frontend && npm test
 ## Configuración
 
 Copia [`.env.example`](.env.example) a `.env`. Antes de desplegar de verdad cambia al menos `ADMIN_PASSWORD` y `JWT_SECRET` (`openssl rand -base64 48`) y pon `DEMO_DATA=false`.
+
+### Adaptarlo a un restaurante
+
+| Variable | Demo | Para un cliente |
+|----------|------|-----------------|
+| `RESTAURANT_NAME` | `La Tea` | Nombre que sale en la cabecera y en el título de la pestaña |
+| `RESTAURANT_THEME` | `la-tea` | `default` (neutro) o el tema propio del cliente |
+| `RESTAURANT_DEMO` | `true` | `false`: quita el aviso «Proyecto de demostración» |
+| `RESTAURANT_LANGUAGES` | `es,en,fr,de` | Idiomas que se ofrecen. El español va siempre; con solo `es` no aparece el selector |
+| `DEMO_DATA` | `true` | `false`: la carta se crea desde el panel |
+
+Las traducciones de cada plato y categoría se escriben en el panel (*Carta → Editar → Traducciones*). Los textos fijos de la app (botones, avisos, estados) ya están en los 4 idiomas en `frontend/src/app/core/i18n/messages.ts`.
+
+**Un tema nuevo** es un archivo SCSS en `frontend/src/themes/` que redefine los colores y tipografías bajo `html:root[data-theme='<nombre>']` (ver `_la-tea.scss`) y se importa en `styles.scss`. Solo afecta a las pantallas del cliente; el panel mantiene siempre el estilo neutro.
+
+## Desplegar
+
+Se despliega con el mismo `docker-compose.yml` en cualquier servidor con Docker (un VPS pequeño basta para un restaurante; desde unos 5 €/mes). Pasos generales:
+
+1. Crear el `.env` del cliente con contraseñas y secreto propios, `DEMO_DATA=false` y `APP_PUBLIC_URL` con su dominio (es la URL que llevan los QR).
+2. `docker compose up -d --build` en el servidor.
+3. Poner HTTPS delante (por ejemplo, Caddy o un proxy con Let's Encrypt) y apuntar el dominio al servidor.
+4. Imprimir los QR desde *Mesas y QR*.
+
+Las opciones de alojamiento y sus costes se detallan aparte antes de desplegar para un cliente.
 
 ## Documentación
 

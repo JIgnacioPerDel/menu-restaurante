@@ -30,6 +30,8 @@ Las rutas `/admin/**` están protegidas por `authGuard`, pero la seguridad real 
 core/
   auth/          AuthService (sesión JWT) y authGuard
   interceptors/  authInterceptor (añade el JWT solo a /api/admin) y errorInterceptor
+  i18n/          I18nService y los textos del cliente en es, en, fr y de (messages.ts)
+  settings/      SettingsService: nombre, tema e idiomas del restaurante (se cargan al arrancar)
   models/        Tipos compartidos: carta, pedidos, mesas
 shared/          Componentes reutilizables
 layout/          PublicLayout y AdminLayout
@@ -37,6 +39,12 @@ features/
   menu/          Parte pública: carta, página de mesa, carrito (CartStore)
   admin/         Panel: login, pedidos, carta, mesas
 ```
+
+## Idiomas y temas
+
+- Las pantallas del cliente (`/carta`, `/mesa/:token`) están en 4 idiomas. El idioma se elige por este orden: `?lang=` en la URL, el que eligió el cliente la última vez, el del móvil y, si no, español. El panel solo está en español.
+- Los textos fijos están en `core/i18n/messages.ts`; TypeScript avisa si falta una clave en algún idioma. Los de la carta (platos, categorías) llegan ya traducidos del backend.
+- El tema se aplica con `data-theme` en `<html>` mientras se está en el layout público. Cada tema es un archivo en `src/themes/` (ver `_la-tea.scss`).
 
 ## Docker
 

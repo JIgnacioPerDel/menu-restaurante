@@ -18,7 +18,8 @@ Perfil `dev` por defecto: H2 en memoria, datos de demostración y administrador 
 
 | Método | Ruta | Acceso | Descripción |
 |--------|------|--------|-------------|
-| GET | `/api/public/menu` | Público | Carta (solo platos disponibles) |
+| GET | `/api/public/settings` | Público | Nombre, tema, aviso de demo e idiomas del restaurante |
+| GET | `/api/public/menu?lang=en` | Público | Carta (solo platos disponibles) en el idioma pedido; lo no traducido, en español |
 | GET | `/api/public/tables/{token}` | Token de mesa | Datos de la mesa del QR |
 | POST | `/api/public/tables/{token}/orders` | Token de mesa | Crear pedido |
 | GET | `/api/public/tables/{token}/orders?ids=1,2` | Token de mesa | Estado de los pedidos propios |
@@ -45,6 +46,14 @@ Los errores siguen el formato `application/problem+json` (RFC 7807).
 | `APP_PUBLIC_URL` | `http://localhost:4200` | URL del frontend que se codifica en los QR |
 | `DEMO_DATA` | `true` en `dev` | Carga carta y mesas de ejemplo si la base de datos está vacía |
 | `CORS_ALLOWED_ORIGINS` | puertos locales | Orígenes permitidos, separados por comas |
+| `RESTAURANT_NAME` | `Menú Restaurante` (`La Tea` en `dev`) | Nombre que ve el cliente |
+| `RESTAURANT_THEME` | `default` (`la-tea` en `dev`) | Tema visual de las pantallas del cliente |
+| `RESTAURANT_DEMO` | `false` (`true` en `dev`) | Muestra el aviso «Proyecto de demostración» |
+| `RESTAURANT_LANGUAGES` | `es,en,fr,de` | Idiomas que se ofrecen al cliente |
+
+## Idiomas
+
+El español es el idioma base: está en `categories.name` y `dishes.name/description`. Las traducciones (`en`, `fr`, `de`) van en `category_translations` y `dish_translations` (migración `V2`). Cada texto que falte en un idioma se sirve en español. En el panel, enviar `translations: null` (u omitirlo) conserva las traducciones que había; enviar un mapa las reemplaza.
 
 ## Base de datos y migraciones
 
