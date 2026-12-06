@@ -2,13 +2,15 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { Allergen, Category, Dish } from '../../../core/models/menu';
+import { Allergen, Category, Dish, DishTranslation, TranslationLanguage } from '../../../core/models/menu';
 import { Order, OrderStatus } from '../../../core/models/order';
 import { RestaurantTable } from '../../../core/models/table';
 
 export interface CategoryRequest {
   name: string;
   position: number;
+  /** Si se omite, el backend conserva las traducciones que ya tenía */
+  translations?: Partial<Record<TranslationLanguage, string>>;
 }
 
 export interface DishRequest {
@@ -18,6 +20,8 @@ export interface DishRequest {
   price: number;
   available: boolean;
   allergens: Allergen[];
+  /** Si se omite, el backend conserva las traducciones que ya tenía */
+  translations?: Partial<Record<TranslationLanguage, DishTranslation>>;
 }
 
 export interface TableRequest {

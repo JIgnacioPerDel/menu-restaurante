@@ -1,3 +1,6 @@
+// Temas opcionales: se activan con app.restaurant.theme en el backend
+@use 'themes/la-tea';
+
 :root {
   --color-primary: #c2410c;
   --color-primary-dark: #9a3412;

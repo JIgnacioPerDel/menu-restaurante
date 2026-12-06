@@ -1,13 +1,14 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { SettingsService } from '../../core/settings/settings.service';
 
 @Component({
   selector: 'app-admin-layout',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     <header class="admin-header no-print">
-      <span class="brand">Panel · Menú Restaurante</span>
+      <span class="brand">Panel · {{ settings().name }}</span>
       <nav>
         <a routerLink="pedidos" routerLinkActive="active">Pedidos</a>
         <a routerLink="carta" routerLinkActive="active">Carta</a>
@@ -67,5 +68,6 @@ import { AuthService } from '../../core/auth/auth.service';
   `,
 })
 export class AdminLayout {
+  protected readonly settings = inject(SettingsService).settings;
   protected readonly auth = inject(AuthService);
 }

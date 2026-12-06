@@ -1,4 +1,4 @@
-<nav class="category-nav" aria-label="Categorías">
+<nav class="category-nav" [attr.aria-label]="i18n.t('menu.categories')">
   @for (category of categories(); track category.id) {
     <button type="button" class="chip" (click)="scrollTo(category.id)">{{ category.name }}</button>
   }
@@ -14,15 +14,15 @@
           <div class="dish-info">
             <div class="dish-head">
               <h3>{{ dish.name }}</h3>
-              <span class="price">{{ dish.price | currency }}</span>
+              <span class="price">{{ i18n.price(dish.price) }}</span>
             </div>
             @if (dish.description) {
               <p class="description">{{ dish.description }}</p>
             }
             @if (dish.allergens.length) {
-              <ul class="allergens" aria-label="Alérgenos">
+              <ul class="allergens" [attr.aria-label]="i18n.t('menu.allergens')">
                 @for (allergen of dish.allergens; track allergen) {
-                  <li>{{ allergenLabels[allergen] }}</li>
+                  <li>{{ i18n.allergen(allergen) }}</li>
                 }
               </ul>
             }
@@ -32,12 +32,12 @@
             <div class="dish-actions">
               @if (quantityOf()(dish.id); as quantity) {
                 <div class="stepper">
-                  <button type="button" (click)="decrease.emit(dish)" [attr.aria-label]="'Quitar ' + dish.name">−</button>
+                  <button type="button" (click)="decrease.emit(dish)" [attr.aria-label]="i18n.t('menu.removeOne', { name: dish.name })">−</button>
                   <span aria-live="polite">{{ quantity }}</span>
-                  <button type="button" (click)="add.emit(dish)" [attr.aria-label]="'Añadir otro ' + dish.name">+</button>
+                  <button type="button" (click)="add.emit(dish)" [attr.aria-label]="i18n.t('menu.addAnother', { name: dish.name })">+</button>
                 </div>
               } @else {
-                <button type="button" class="btn btn-primary btn-sm" (click)="add.emit(dish)">Añadir</button>
+                <button type="button" class="btn btn-primary btn-sm" (click)="add.emit(dish)">{{ i18n.t('menu.add') }}</button>
               }
             </div>
           }
@@ -46,5 +46,5 @@
     </ul>
   </section>
 } @empty {
-  <p class="muted empty">La carta todavía no tiene platos.</p>
+  <p class="muted empty">{{ i18n.t('menu.empty') }}</p>
 }

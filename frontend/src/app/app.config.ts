@@ -2,6 +2,8 @@ import {
   ApplicationConfig,
   DEFAULT_CURRENCY_CODE,
   LOCALE_ID,
+  inject,
+  provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
@@ -11,6 +13,7 @@ import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
+import { SettingsService } from './core/settings/settings.service';
 
 registerLocaleData(localeEs);
 
@@ -23,6 +26,9 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
     ),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor, errorInterceptor])),
+    // Nombre, tema e idiomas del restaurante antes de pintar nada, para que no parpadee el tema
+    provideAppInitializer(() => inject(SettingsService).load()),
+    // Locale del panel (solo en español). La carta del cliente formatea con I18nService según el idioma
     { provide: LOCALE_ID, useValue: 'es' },
     { provide: DEFAULT_CURRENCY_CODE, useValue: 'EUR' },
   ],

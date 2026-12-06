@@ -31,6 +31,15 @@
         <input formControlName="name" placeholder="Nombre" maxlength="60" />
         <input formControlName="position" type="number" min="0" class="narrow" aria-label="Orden" title="Orden" />
       </div>
+      <details class="category-translations" formGroupName="translations">
+        <summary>Traducciones</summary>
+        @for (lang of languages; track lang) {
+          <label>
+            <span class="small muted">{{ languageLabels[lang] }}</span>
+            <input [formControlName]="lang" maxlength="60" [placeholder]="categoryForm.controls.name.value" />
+          </label>
+        }
+      </details>
       <div class="row">
         <button type="submit" class="btn btn-sm btn-primary">{{ editingCategoryId() ? 'Guardar' : 'Añadir' }}</button>
         @if (editingCategoryId()) {
@@ -122,6 +131,43 @@
           </label>
         }
       </div>
+    </fieldset>
+
+    <fieldset formGroupName="translations">
+      <legend>Traducciones</legend>
+      <p class="small muted hint">Lo que dejes vacío se muestra en español. Los nombres de platos típicos se pueden dejar sin traducir.</p>
+      <div class="lang-tabs" role="tablist" aria-label="Idioma de la traducción">
+        @for (lang of languages; track lang) {
+          <button
+            type="button"
+            role="tab"
+            class="lang-tab"
+            [class.active]="translationLang() === lang"
+            [attr.aria-selected]="translationLang() === lang"
+            (click)="translationLang.set(lang)"
+          >
+            {{ languageLabels[lang] }}
+            @if (isTranslated(lang)) {
+              <span class="dot" aria-label="(traducido)">●</span>
+            }
+          </button>
+        }
+      </div>
+      @for (lang of languages; track lang) {
+        @if (translationLang() === lang) {
+          <div class="translation" [formGroupName]="lang" role="tabpanel">
+            <label>
+              Nombre
+              <input formControlName="name" maxlength="100" [placeholder]="dishForm.controls.name.value" />
+            </label>
+            <label>
+              Descripción
+              <textarea formControlName="description" rows="2" maxlength="500"
+                        [placeholder]="dishForm.controls.description.value"></textarea>
+            </label>
+          </div>
+        }
+      }
     </fieldset>
 
     <div class="row end">

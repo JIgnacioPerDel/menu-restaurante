@@ -1,13 +1,13 @@
 @switch (state()) {
   @case ('loading') {
-    <p class="muted center">Cargando tu mesa…</p>
+    <p class="muted center">{{ i18n.t('table.loading') }}</p>
   }
 
   @case ('not-found') {
     <div class="card center not-found">
-      <h1>No encontramos esta mesa</h1>
-      <p class="muted">Es posible que el código QR haya cambiado. Pide ayuda al personal o consulta la carta.</p>
-      <a class="btn" href="/carta">Ver la carta</a>
+      <h1>{{ i18n.t('table.notFoundTitle') }}</h1>
+      <p class="muted">{{ i18n.t('table.notFoundText') }}</p>
+      <a class="btn" href="/carta">{{ i18n.t('table.seeMenu') }}</a>
     </div>
   }
 
@@ -16,12 +16,12 @@
       <div class="table-banner">
         <span class="table-badge">{{ table.name }}</span>
         @if (table.active) {
-          <span class="muted">Elige tus platos y envía el pedido desde aquí.</span>
+          <span class="muted">{{ i18n.t('table.intro') }}</span>
         }
       </div>
 
       @if (!table.active) {
-        <p class="notice">Esta mesa no admite pedidos ahora mismo. Avisa al personal.</p>
+        <p class="notice">{{ i18n.t('table.inactive') }}</p>
       }
     }
 
@@ -29,21 +29,21 @@
 
     @if (justSent(); as sent) {
       <div class="confirmation" role="status">
-        <strong>¡Pedido #{{ sent.id }} enviado!</strong>
-        <span>La cocina ya lo tiene. Total: {{ sent.total | currency }}</span>
-        <button type="button" class="link" (click)="justSent.set(null)">Cerrar</button>
+        <strong>{{ i18n.t('table.sent', { id: sent.id }) }}</strong>
+        <span>{{ i18n.t('table.sentText', { total: i18n.price(sent.total) }) }}</span>
+        <button type="button" class="link" (click)="justSent.set(null)">{{ i18n.t('table.close') }}</button>
       </div>
     }
 
     @if (orders().length) {
       <section class="my-orders card">
-        <h2>Tus pedidos</h2>
+        <h2>{{ i18n.t('table.myOrders') }}</h2>
         <ul>
           @for (order of orders(); track order.id) {
             <li>
               <div class="order-head">
-                <span>#{{ order.id }} · {{ order.createdAt | date: 'shortTime' }}</span>
-                <span class="status" [attr.data-status]="order.status">{{ statusLabels[order.status] }}</span>
+                <span>#{{ order.id }} · {{ i18n.time(order.createdAt) }}</span>
+                <span class="status" [attr.data-status]="order.status">{{ i18n.orderStatus(order.status) }}</span>
               </div>
               <p class="muted order-lines">
                 @for (line of order.lines; track $index) {
@@ -68,8 +68,8 @@
       <div class="cart-bar">
         <button type="button" class="btn btn-primary btn-block cart-button" (click)="cartOpen.set(true)">
           <span class="count">{{ cart.count() }}</span>
-          <span>Ver pedido</span>
-          <span>{{ cart.total() | currency }}</span>
+          <span>{{ i18n.t('table.viewOrder') }}</span>
+          <span>{{ i18n.price(cart.total()) }}</span>
         </button>
       </div>
     }

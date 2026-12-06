@@ -3,7 +3,15 @@ import { CurrencyPipe } from '@angular/common';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable, forkJoin } from 'rxjs';
 import { ApiError } from '../../../../core/models/api-error';
-import { ALLERGENS, ALLERGEN_LABELS, Allergen, Category, Dish } from '../../../../core/models/menu';
+import {
+  ALLERGENS,
+  ALLERGEN_LABELS,
+  Allergen,
+  Category,
+  Dish,
+  TRANSLATION_LANGUAGES,
+  TranslationLanguage,
+} from '../../../../core/models/menu';
 import { ErrorMessage } from '../../../../shared/components/error-message/error-message';
 import { AdminApiService, DishRequest } from '../../services/admin-api.service';
 
@@ -27,6 +35,14 @@ export class MenuAdminPage implements OnInit {
 
   protected readonly allergens = ALLERGENS;
   protected readonly allergenLabels = ALLERGEN_LABELS;
+  protected readonly languages = TRANSLATION_LANGUAGES;
+  protected readonly languageLabels: Record<TranslationLanguage, string> = {
+    en: 'Inglés',
+    fr: 'Francés',
+    de: 'Alemán',
+  };
+  /** Idioma que se está editando en la pestaña de traducciones del plato */
+  protected readonly translationLang = signal<TranslationLanguage>('en');
 
   protected readonly dishesByCategory = computed(() => {
     const groups = new Map<number, Dish[]>();
@@ -39,6 +55,11 @@ export class MenuAdminPage implements OnInit {
   protected readonly categoryForm = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(60)]],
     position: [1, [Validators.required, Validators.min(0)]],
+    translations: this.fb.group({
+      en: ['', Validators.maxLength(60)],
+      fr: ['', Validators.maxLength(60)],
+      de: ['', Validators.maxLength(60)],
+    }),
   });
 
   protected readonly dishForm = this.fb.group({
@@ -48,6 +69,12 @@ export class MenuAdminPage implements OnInit {
     price: [0, [Validators.required, Validators.min(0)]],
     available: [true],
     allergens: [[] as Allergen[]],
+    // Vacío = en ese idioma se muestra el texto en español
+    translations: this.fb.group({
+      en: this.translationGroup(),
+      fr: this.translationGroup(),
+      de: this.translationGroup(),
+    }),
   });
 
   ngOnInit(): void {
@@ -68,12 +95,24 @@ export class MenuAdminPage implements OnInit {
 
   protected editCategory(category: Category): void {
     this.editingCategoryId.set(category.id);
-    this.categoryForm.setValue({ name: category.name, position: category.position });
+    this.categoryForm.setValue({
+      name: category.name,
+      position: category.position,
+      translations: {
+        en: category.translations.en ?? '',
+        fr: category.translations.fr ?? '',
+        de: category.translations.de ?? '',
+      },
+    });
   }
 
   protected resetCategoryForm(): void {
     this.editingCategoryId.set(null);
-    this.categoryForm.reset({ name: '', position: this.categories().length + 1 });
+    this.categoryForm.reset({
+      name: '',
+      position: this.categories().length + 1,
+      translations: { en: '', fr: '', de: '' },
+    });
   }
 
   protected saveCategory(): void {
@@ -98,6 +137,7 @@ export class MenuAdminPage implements OnInit {
 
   protected newDish(categoryId?: number): void {
     this.editingDishId.set(0);
+    this.translationLang.set('en');
     this.dishForm.reset({
       categoryId: categoryId ?? this.categories()[0]?.id ?? 0,
       name: '',
@@ -105,11 +145,20 @@ export class MenuAdminPage implements OnInit {
       price: 0,
       available: true,
       allergens: [],
+      translations: this.emptyTranslations(),
     });
   }
 
   protected editDish(dish: Dish): void {
     this.editingDishId.set(dish.id);
+    this.translationLang.set('en');
+    const translations = this.emptyTranslations();
+    for (const lang of this.languages) {
+      translations[lang] = {
+        name: dish.translations?.[lang]?.name ?? '',
+        description: dish.translations?.[lang]?.description ?? '',
+      };
+    }
     this.dishForm.setValue({
       categoryId: dish.categoryId,
       name: dish.name,
@@ -117,11 +166,18 @@ export class MenuAdminPage implements OnInit {
       price: dish.price,
       available: dish.available,
       allergens: [...dish.allergens],
+      translations,
     });
   }
 
   protected closeDishForm(): void {
     this.editingDishId.set(null);
+  }
+
+  /** Para marcar en la pestaña los idiomas que ya tienen algo traducido. */
+  protected isTranslated(lang: TranslationLanguage): boolean {
+    const value = this.dishForm.controls.translations.controls[lang].value;
+    return !!(value.name?.trim() || value.description?.trim());
   }
 
   protected hasAllergen(allergen: Allergen): boolean {
@@ -155,6 +211,21 @@ export class MenuAdminPage implements OnInit {
     if (confirm(`¿Eliminar "${dish.name}" de la carta?`)) {
       this.run(this.api.deleteDish(dish.id));
     }
+  }
+
+  private translationGroup() {
+    return this.fb.group({
+      name: ['', Validators.maxLength(100)],
+      description: ['', Validators.maxLength(500)],
+    });
+  }
+
+  private emptyTranslations(): Record<TranslationLanguage, { name: string; description: string }> {
+    return {
+      en: { name: '', description: '' },
+      fr: { name: '', description: '' },
+      de: { name: '', description: '' },
+    };
   }
 
   private run(request$: Observable<unknown>, onSuccess?: () => void): void {

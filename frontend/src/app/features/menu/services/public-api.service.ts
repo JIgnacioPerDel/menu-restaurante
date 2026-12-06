@@ -11,8 +11,9 @@ export class PublicApiService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/public`;
 
-  getMenu(): Observable<MenuCategory[]> {
-    return this.http.get<MenuCategory[]>(`${this.baseUrl}/menu`);
+  /** Carta en el idioma indicado; lo que no esté traducido llega en español. */
+  getMenu(lang: string): Observable<MenuCategory[]> {
+    return this.http.get<MenuCategory[]>(`${this.baseUrl}/menu`, { params: { lang } });
   }
 
   getTable(token: string): Observable<PublicTable> {

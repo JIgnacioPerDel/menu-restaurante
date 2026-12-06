@@ -1,0 +1,35 @@
+<header class="public-header">
+  <div class="public-header-inner">
+    <a routerLink="/carta" class="brand">{{ settings().name }}</a>
+
+    @if (i18n.languages().length > 1) {
+      <nav class="languages" [attr.aria-label]="i18n.t('layout.language')">
+        @for (lang of i18n.languages(); track lang) {
+          <button
+            type="button"
+            class="lang"
+            [class.active]="lang === i18n.lang()"
+            [attr.aria-pressed]="lang === i18n.lang()"
+            [attr.lang]="lang"
+            [attr.aria-label]="languageNames[lang]"
+            [title]="languageNames[lang]"
+            (click)="choose(lang)"
+          >
+            {{ lang.toUpperCase() }}
+          </button>
+        }
+      </nav>
+    }
+  </div>
+</header>
+
+@if (settings().demo) {
+  <p class="demo-notice">
+    <strong>{{ i18n.t('layout.demo') }}.</strong>
+    {{ i18n.t('layout.demoNote') }}
+  </p>
+}
+
+<main class="public-main">
+  <router-outlet />
+</main>

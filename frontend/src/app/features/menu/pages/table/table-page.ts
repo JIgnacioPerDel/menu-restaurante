@@ -1,11 +1,13 @@
-import { Component, DestroyRef, OnInit, computed, inject, input, signal } from '@angular/core';
-import { CurrencyPipe, DatePipe } from '@angular/common';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { EMPTY, forkJoin, switchMap, timer } from 'rxjs';
+import { Component, DestroyRef, OnInit, computed, effect, inject, input, signal } from '@angular/core';
+import { Title } from '@angular/platform-browser';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { EMPTY, forkJoin, skip, switchMap, timer } from 'rxjs';
+import { I18nService } from '../../../../core/i18n/i18n.service';
 import { ApiError } from '../../../../core/models/api-error';
 import { Dish, MenuCategory } from '../../../../core/models/menu';
-import { ORDER_STATUS_LABELS, Order } from '../../../../core/models/order';
+import { Order } from '../../../../core/models/order';
 import { PublicTable } from '../../../../core/models/table';
+import { SettingsService } from '../../../../core/settings/settings.service';
 import { ErrorMessage } from '../../../../shared/components/error-message/error-message';
 import { CartPanel } from '../../components/cart-panel/cart-panel';
 import { MenuView } from '../../components/menu-view/menu-view';
@@ -18,7 +20,7 @@ const ORDERS_REFRESH_MS = 10_000;
 /** Página que abre el QR de la mesa: carta + carrito + seguimiento de pedidos. */
 @Component({
   selector: 'app-table-page',
-  imports: [MenuView, CartPanel, ErrorMessage, CurrencyPipe, DatePipe],
+  imports: [MenuView, CartPanel, ErrorMessage],
   providers: [CartStore],
   templateUrl: './table-page.html',
   styleUrl: './table-page.scss',
@@ -27,7 +29,10 @@ export class TablePage implements OnInit {
   private readonly api = inject(PublicApiService);
   private readonly myOrders = inject(MyOrdersStore);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly title = inject(Title);
+  private readonly settings = inject(SettingsService).settings;
   protected readonly cart = inject(CartStore);
+  protected readonly i18n = inject(I18nService);
 
   /** Token de la mesa, viene de la ruta /mesa/:token */
   readonly token = input.required<string>();
@@ -44,13 +49,26 @@ export class TablePage implements OnInit {
   private readonly orderIds = signal<number[]>([]);
 
   protected readonly canOrder = computed(() => this.table()?.active ?? false);
-  protected readonly statusLabels = ORDER_STATUS_LABELS;
   protected readonly quantityOf = (dishId: number) => this.cart.quantityOf(dishId);
+
+  constructor() {
+    effect(() => {
+      this.title.setTitle(`${this.i18n.t('table.docTitle')} · ${this.settings().name}`);
+    });
+    // Al cambiar de idioma se vuelve a pedir la carta; el carrito se conserva y toma los nombres nuevos
+    toObservable(this.i18n.lang)
+      .pipe(
+        skip(1),
+        switchMap((lang) => this.api.getMenu(lang)),
+        takeUntilDestroyed(),
+      )
+      .subscribe({ next: (menu) => this.setMenu(menu), error: () => undefined });
+  }
 
   ngOnInit(): void {
     this.orderIds.set(this.myOrders.getIds(this.token()));
 
-    forkJoin({ table: this.api.getTable(this.token()), menu: this.api.getMenu() }).subscribe({
+    forkJoin({ table: this.api.getTable(this.token()), menu: this.api.getMenu(this.i18n.lang()) }).subscribe({
       next: ({ table, menu }) => {
         this.table.set(table);
         this.setMenu(menu);
@@ -61,7 +79,7 @@ export class TablePage implements OnInit {
         if (err.status === 404) {
           this.state.set('not-found');
         } else {
-          this.error.set(err.message);
+          this.error.set(this.i18n.errorMessage(err));
           this.state.set('ready');
         }
       },
@@ -102,11 +120,11 @@ export class TablePage implements OnInit {
       },
       error: (err: ApiError) => {
         this.sending.set(false);
-        this.error.set(err.message);
+        this.error.set(this.i18n.errorMessage(err));
         this.cartOpen.set(false);
         // Si un plato se ha agotado mientras tanto, recargamos la carta y el carrito se ajusta solo
         if (err.status === 422) {
-          this.api.getMenu().subscribe((menu) => this.setMenu(menu));
+          this.api.getMenu(this.i18n.lang()).subscribe((menu) => this.setMenu(menu));
         }
       },
     });

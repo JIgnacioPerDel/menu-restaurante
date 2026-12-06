@@ -8,13 +8,12 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/public-layout/public-layout').then((m) => m.PublicLayout),
     children: [
       {
+        // El título de las páginas del cliente lo pone cada página en su idioma
         path: 'carta',
-        title: 'Carta',
         loadComponent: () => import('./features/menu/pages/carta/carta-page').then((m) => m.CartaPage),
       },
       {
         path: 'mesa/:token',
-        title: 'Pedir en mesa',
         loadComponent: () => import('./features/menu/pages/table/table-page').then((m) => m.TablePage),
       },
     ],
