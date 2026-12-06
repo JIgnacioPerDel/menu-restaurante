@@ -9,12 +9,16 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 
 @Entity
@@ -43,6 +47,13 @@ public class Dish extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     private Set<Allergen> allergens = EnumSet.noneOf(Allergen.class);
+
+    /** Traducciones por idioma ("en", "fr", "de"). El español está en name y description. */
+    @ElementCollection
+    @CollectionTable(name = "dish_translations", joinColumns = @JoinColumn(name = "dish_id"))
+    @MapKeyColumn(name = "locale", length = 5)
+    @BatchSize(size = 50)
+    private Map<String, DishTranslation> translations = new HashMap<>();
 
     public Category getCategory() {
         return category;
@@ -91,5 +102,30 @@ public class Dish extends BaseEntity {
     public void setAllergens(Set<Allergen> allergens) {
         this.allergens.clear();
         this.allergens.addAll(allergens);
+    }
+
+    public Map<String, DishTranslation> getTranslations() {
+        return translations;
+    }
+
+    public void setTranslations(Map<String, DishTranslation> translations) {
+        this.translations.clear();
+        this.translations.putAll(translations);
+    }
+
+    /** Nombre en el idioma pedido, o en español si no hay traducción. */
+    public String getName(String language) {
+        DishTranslation translation = translations.get(language);
+        return translation != null && hasText(translation.getName()) ? translation.getName() : name;
+    }
+
+    /** Descripción en el idioma pedido, o en español si no hay traducción. */
+    public String getDescription(String language) {
+        DishTranslation translation = translations.get(language);
+        return translation != null && hasText(translation.getDescription()) ? translation.getDescription() : description;
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 }

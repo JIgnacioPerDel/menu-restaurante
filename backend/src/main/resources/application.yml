@@ -21,6 +21,14 @@ app:
   admin:
     username: ${ADMIN_USERNAME:admin}
     password: ${ADMIN_PASSWORD:}
+  # Lo que ve el cliente en la carta
+  restaurant:
+    name: ${RESTAURANT_NAME:Menú Restaurante}
+    # default (neutro) o la-tea (mantel de papel)
+    theme: ${RESTAURANT_THEME:default}
+    # true muestra el aviso «Proyecto de demostración»
+    demo: ${RESTAURANT_DEMO:false}
+    languages: ${RESTAURANT_LANGUAGES:es,en,fr,de}
 
 management:
   endpoints:

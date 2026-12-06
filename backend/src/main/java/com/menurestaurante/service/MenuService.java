@@ -10,11 +10,15 @@ import com.menurestaurante.exception.ResourceNotFoundException;
 import com.menurestaurante.mapper.MenuMapper;
 import com.menurestaurante.model.Category;
 import com.menurestaurante.model.Dish;
+import com.menurestaurante.model.DishTranslation;
+import com.menurestaurante.model.Languages;
 import com.menurestaurante.repository.CategoryRepository;
 import com.menurestaurante.repository.DishRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -34,15 +38,20 @@ public class MenuService {
         this.mapper = mapper;
     }
 
-    /** Carta pública: solo platos disponibles y solo categorías con algún plato. */
-    public List<MenuCategoryResponse> getPublicMenu() {
+    /**
+     * Carta pública: solo platos disponibles y solo categorías con algún plato.
+     *
+     * @param language idioma pedido ("en", "fr"…); si no está soportado o falta la traducción, se usa el español
+     */
+    public List<MenuCategoryResponse> getPublicMenu(String language) {
+        String lang = Languages.resolve(language);
         Map<Long, List<DishResponse>> dishesByCategory = dishRepository.findByAvailableTrueOrderByNameAsc().stream()
-                .map(mapper::toResponse)
+                .map(dish -> mapper.toPublicResponse(dish, lang))
                 .collect(Collectors.groupingBy(DishResponse::categoryId));
         return categoryRepository.findAllByOrderByPositionAscNameAsc().stream()
                 .filter(category -> dishesByCategory.containsKey(category.getId()))
                 .map(category -> new MenuCategoryResponse(
-                        category.getId(), category.getName(), dishesByCategory.get(category.getId())))
+                        category.getId(), category.getName(lang), dishesByCategory.get(category.getId())))
                 .toList();
     }
 
@@ -109,6 +118,16 @@ public class MenuService {
     private void apply(Category category, CategoryRequest request) {
         category.setName(request.name().trim());
         category.setPosition(request.position());
+        if (request.translations() != null) {
+            Map<String, String> translations = new HashMap<>();
+            request.translations().forEach((language, name) -> {
+                checkTranslationLanguage(language);
+                if (name != null && !name.isBlank()) {
+                    translations.put(language, name.trim());
+                }
+            });
+            category.setTranslations(translations);
+        }
     }
 
     private void apply(Dish dish, DishRequest request) {
@@ -118,6 +137,28 @@ public class MenuService {
         dish.setPrice(request.price());
         dish.setAvailable(request.available());
         dish.setAllergens(request.allergens() == null ? Set.of() : request.allergens());
+        if (request.translations() != null) {
+            Map<String, DishTranslation> translations = new HashMap<>();
+            request.translations().forEach((language, text) -> {
+                checkTranslationLanguage(language);
+                String name = trimToNull(text == null ? null : text.name());
+                String description = trimToNull(text == null ? null : text.description());
+                if (name != null || description != null) {
+                    translations.put(language, new DishTranslation(name, description));
+                }
+            });
+            dish.setTranslations(translations);
+        }
+    }
+
+    private static void checkTranslationLanguage(String language) {
+        if (!Languages.isTranslation(language)) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "Idioma de traducción no válido: " + language);
+        }
+    }
+
+    private static String trimToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     private Category getCategory(Long id) {

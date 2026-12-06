@@ -30,6 +30,11 @@ services:
       # URL que codifican los QR. Para probar con el móvil usa la IP de tu ordenador: http://192.168.x.x
       APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost}
       DEMO_DATA: ${DEMO_DATA:-true}
+      # Lo que ve el cliente. Por defecto, la demo de Guachinche La Tea
+      RESTAURANT_NAME: ${RESTAURANT_NAME:-La Tea}
+      RESTAURANT_THEME: ${RESTAURANT_THEME:-la-tea}
+      RESTAURANT_DEMO: ${RESTAURANT_DEMO:-true}
+      RESTAURANT_LANGUAGES: ${RESTAURANT_LANGUAGES:-es,en,fr,de}
       # Valores de demostración: cámbialos en .env antes de desplegar de verdad
       JWT_SECRET: ${JWT_SECRET:-cambia-este-secreto-de-demo-por-uno-largo-y-aleatorio}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}

@@ -20,3 +20,8 @@ app:
     secret: ${JWT_SECRET:dev-secret-no-usar-en-produccion-0123456789}
   admin:
     password: ${ADMIN_PASSWORD:admin}
+  # En local arranca la demo de Guachinche La Tea
+  restaurant:
+    name: ${RESTAURANT_NAME:La Tea}
+    theme: ${RESTAURANT_THEME:la-tea}
+    demo: ${RESTAURANT_DEMO:true}

@@ -4,6 +4,8 @@ import com.menurestaurante.dto.CreateOrderRequest;
 import com.menurestaurante.dto.MenuCategoryResponse;
 import com.menurestaurante.dto.OrderResponse;
 import com.menurestaurante.dto.PublicTableResponse;
+import com.menurestaurante.dto.SettingsResponse;
+import com.menurestaurante.config.AppProperties;
 import com.menurestaurante.service.MenuService;
 import com.menurestaurante.service.OrderService;
 import com.menurestaurante.service.TableService;
@@ -30,16 +32,27 @@ public class PublicController {
     private final MenuService menuService;
     private final TableService tableService;
     private final OrderService orderService;
+    private final AppProperties properties;
 
-    public PublicController(MenuService menuService, TableService tableService, OrderService orderService) {
+    public PublicController(MenuService menuService, TableService tableService, OrderService orderService,
+                            AppProperties properties) {
         this.menuService = menuService;
         this.tableService = tableService;
         this.orderService = orderService;
+        this.properties = properties;
     }
 
+    /** Nombre, tema e idiomas del restaurante. */
+    @GetMapping("/settings")
+    public SettingsResponse settings() {
+        AppProperties.Restaurant restaurant = properties.restaurant();
+        return new SettingsResponse(restaurant.name(), restaurant.theme(), restaurant.demo(), restaurant.languages());
+    }
+
+    /** Carta en el idioma pedido (?lang=en). Sin idioma o con uno no soportado, en español. */
     @GetMapping("/menu")
-    public List<MenuCategoryResponse> menu() {
-        return menuService.getPublicMenu();
+    public List<MenuCategoryResponse> menu(@RequestParam(required = false) String lang) {
+        return menuService.getPublicMenu(lang);
     }
 
     @GetMapping("/tables/{token}")
