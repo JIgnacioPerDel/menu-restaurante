@@ -380,8 +380,11 @@ html:root[data-theme='la-tea'] {
     box-shadow: var(--shadow-rest);
   }
 
-  .confirmation {
-    border-left: 3px solid var(--ink);
+  // El aviso de pedido enviado se distingue por el título en tinta, no por una barra de color.
+  // En sans: lleva el número de pedido y el «1» manuscrito parece una barra
+  .confirmation strong {
+    font-size: 1.2rem;
+    color: var(--ink);
   }
 
   .my-orders h2 {
@@ -470,7 +473,7 @@ html:root[data-theme='la-tea'] {
   }
 
   .error {
-    border-left: 3px solid var(--mojo-text);
+    border: 1.5px solid color-mix(in srgb, var(--mojo-text) 45%, transparent);
   }
 
   @media (prefers-reduced-motion: reduce) {
