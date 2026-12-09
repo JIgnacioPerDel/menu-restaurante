@@ -51,6 +51,14 @@ describe('I18nService', () => {
     expect(i18n.lang()).toBe('en');
   });
 
+  it('translates "Mesa N" table names and leaves other names as they are', () => {
+    i18n.use('de');
+    expect(i18n.tableName('Mesa 4')).toBe('Tisch 4');
+    expect(i18n.tableName('mesa  12 ')).toBe('Tisch 12');
+    expect(i18n.tableName('Terraza 2')).toBe('Terraza 2');
+    expect(i18n.tableName('Mesa de la ventana')).toBe('Mesa de la ventana');
+  });
+
   it('formats prices for each language', () => {
     i18n.use('en');
     expect(i18n.price(4.5)).toBe('€4.50');

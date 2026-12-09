@@ -67,6 +67,7 @@ export class MenuAdminPage implements OnInit {
     name: ['', [Validators.required, Validators.maxLength(100)]],
     description: ['', Validators.maxLength(500)],
     price: [0, [Validators.required, Validators.min(0)]],
+    position: [1, [Validators.required, Validators.min(0)]],
     available: [true],
     allergens: [[] as Allergen[]],
     // Vacío = en ese idioma se muestra el texto en español
@@ -138,11 +139,15 @@ export class MenuAdminPage implements OnInit {
   protected newDish(categoryId?: number): void {
     this.editingDishId.set(0);
     this.translationLang.set('en');
+    const category = categoryId ?? this.categories()[0]?.id ?? 0;
+    // Por defecto, al final de su categoría
+    const last = Math.max(0, ...(this.dishesByCategory().get(category) ?? []).map((d) => d.position));
     this.dishForm.reset({
-      categoryId: categoryId ?? this.categories()[0]?.id ?? 0,
+      categoryId: category,
       name: '',
       description: '',
       price: 0,
+      position: last + 1,
       available: true,
       allergens: [],
       translations: this.emptyTranslations(),
@@ -164,6 +169,7 @@ export class MenuAdminPage implements OnInit {
       name: dish.name,
       description: dish.description ?? '',
       price: dish.price,
+      position: dish.position,
       available: dish.available,
       allergens: [...dish.allergens],
       translations,

@@ -10,10 +10,13 @@
 
     <ul class="dishes">
       @for (dish of category.dishes; track dish.id) {
-        <li class="dish">
+        <li class="dish" [class.sold-out]="!dish.available">
           <div class="dish-info">
             <div class="dish-head">
               <h3>{{ dish.name }}</h3>
+              @if (!dish.available) {
+                <span class="sold-out-tag">{{ i18n.t('menu.soldOut') }}</span>
+              }
               <span class="price">{{ i18n.price(dish.price) }}</span>
             </div>
             @if (dish.description) {
@@ -28,7 +31,7 @@
             }
           </div>
 
-          @if (canOrder()) {
+          @if (canOrder() && dish.available) {
             <div class="dish-actions">
               @if (quantityOf()(dish.id); as quantity) {
                 <div class="stepper">

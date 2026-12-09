@@ -12,3 +12,14 @@ export interface RestaurantTable {
   token: string;
   orderUrl: string;
 }
+
+/** Lo que el cliente pide desde la mesa sin hacer un pedido. */
+export type ServiceCallType = 'WAITER' | 'BILL';
+
+/** Aviso pendiente, tal como lo ve el personal. */
+export interface ServiceCall {
+  tableId: number;
+  tableName: string;
+  type: ServiceCallType;
+  createdAt: string;
+}

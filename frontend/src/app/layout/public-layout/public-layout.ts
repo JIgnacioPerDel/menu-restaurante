@@ -8,6 +8,12 @@ import { SettingsService } from '../../core/settings/settings.service';
  * Marco de las pantallas del cliente: nombre del restaurante, selector de idioma y aviso de demo.
  * Aplica el tema configurado (data-theme en <html>) solo mientras el cliente está aquí: el panel no lo usa.
  */
+/** Color de la barra del navegador en el móvil para cada tema (el de index.html es el del panel). */
+const THEME_COLORS: Record<string, string> = {
+  default: '#faf7f2',
+  'la-tea': '#d2b08a',
+};
+
 @Component({
   selector: 'app-public-layout',
   imports: [RouterOutlet, RouterLink],
@@ -20,10 +26,15 @@ export class PublicLayout implements OnDestroy {
   protected readonly settings = inject(SettingsService).settings;
   protected readonly languageNames = LANGUAGE_NAMES;
 
+  private readonly themeColorMeta = this.document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  private readonly adminThemeColor = this.themeColorMeta?.content ?? null;
+
   constructor() {
     this.i18n.init();
     effect(() => {
-      this.document.documentElement.dataset['theme'] = this.settings().theme;
+      const theme = this.settings().theme;
+      this.document.documentElement.dataset['theme'] = theme;
+      this.themeColorMeta?.setAttribute('content', THEME_COLORS[theme] ?? THEME_COLORS['default']);
     });
   }
 
@@ -33,6 +44,9 @@ export class PublicLayout implements OnDestroy {
 
   ngOnDestroy(): void {
     delete this.document.documentElement.dataset['theme'];
+    if (this.adminThemeColor) {
+      this.themeColorMeta?.setAttribute('content', this.adminThemeColor);
+    }
     this.i18n.reset();
   }
 }

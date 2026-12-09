@@ -19,8 +19,11 @@ export interface Dish {
   name: string;
   description: string | null;
   price: number;
+  /** false = agotado: se muestra en la carta pero no se puede pedir */
   available: boolean;
   allergens: Allergen[];
+  /** Orden dentro de la categoría */
+  position: number;
   /** Solo en el panel */
   translations?: Partial<Record<TranslationLanguage, DishTranslation>>;
 }

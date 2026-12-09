@@ -28,6 +28,30 @@
   border-radius: 999px;
 }
 
+.calls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.call-btn {
+  flex: 1 1 10rem;
+  min-height: 2.75rem;
+
+  &.called:disabled {
+    opacity: 1;
+    color: var(--color-success-text);
+    background: var(--color-success-bg);
+    border-color: transparent;
+  }
+}
+
+.calls-hint {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+}
+
 .notice {
   padding: 0.75rem 1rem;
   color: var(--color-warning-text);

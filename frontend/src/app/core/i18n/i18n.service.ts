@@ -85,6 +85,15 @@ export class I18nService {
     return this.messages().status[status];
   }
 
+  /**
+   * Nombre de la mesa para el cliente. Los nombres los pone el restaurante; los del tipo «Mesa 3» se
+   * traducen («Table 3»), y cualquier otro («Terraza», «Barra») se deja tal cual.
+   */
+  tableName(name: string): string {
+    const match = /^mesa\s+(\d+)$/i.exec(name.trim());
+    return match ? this.t('table.name', { n: match[1] }) : name;
+  }
+
   price(value: number): string {
     return this.priceFormat().format(value);
   }

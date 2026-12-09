@@ -10,6 +10,7 @@ const dish = (id: number, price: number): Dish => ({
   price,
   available: true,
   allergens: [],
+  position: id,
 });
 
 describe('CartStore', () => {

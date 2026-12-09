@@ -14,7 +14,7 @@
   @case ('ready') {
     @if (table(); as table) {
       <div class="table-banner">
-        <span class="table-badge">{{ table.name }}</span>
+        <span class="table-badge">{{ i18n.tableName(table.name) }}</span>
         @if (table.active) {
           <span class="muted">{{ i18n.t('table.intro') }}</span>
         }
@@ -22,6 +22,28 @@
 
       @if (!table.active) {
         <p class="notice">{{ i18n.t('table.inactive') }}</p>
+      } @else {
+        <div class="calls">
+          @for (call of callTypes; track call.type) {
+            @let pending = pendingCalls().includes(call.type);
+            <button
+              type="button"
+              class="btn call-btn"
+              [class.called]="pending"
+              [disabled]="pending || calling() === call.type"
+              (click)="callStaff(call.type)"
+            >
+              @if (pending) {
+                <span aria-hidden="true">✓</span> {{ i18n.t(call.done) }}
+              } @else {
+                {{ i18n.t(call.label) }}
+              }
+            </button>
+          }
+        </div>
+        @if (pendingCalls().length) {
+          <p class="muted calls-hint" role="status">{{ i18n.t('table.calledHint') }}</p>
+        }
       }
     }
 
@@ -76,7 +98,7 @@
 
     @if (cartOpen()) {
       <app-cart-panel
-        [tableName]="table()?.name ?? ''"
+        [tableName]="i18n.tableName(table()?.name ?? '')"
         [sending]="sending()"
         [(notes)]="notes"
         (close)="cartOpen.set(false)"

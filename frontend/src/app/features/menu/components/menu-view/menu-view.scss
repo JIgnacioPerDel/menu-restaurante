@@ -144,3 +144,25 @@
   padding: 2rem 0;
   text-align: center;
 }
+
+.sold-out {
+  .dish-head h3,
+  .price,
+  .description {
+    color: var(--color-muted);
+  }
+
+  .price {
+    text-decoration: line-through;
+  }
+}
+
+.sold-out-tag {
+  flex: none;
+  padding: 0.05rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-danger);
+  background: var(--color-danger-bg);
+  border-radius: 999px;
+}

@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { Allergen, Category, Dish, DishTranslation, TranslationLanguage } from '../../../core/models/menu';
 import { Order, OrderStatus } from '../../../core/models/order';
-import { RestaurantTable } from '../../../core/models/table';
+import { RestaurantTable, ServiceCall, ServiceCallType } from '../../../core/models/table';
 
 export interface CategoryRequest {
   name: string;
@@ -20,6 +20,7 @@ export interface DishRequest {
   price: number;
   available: boolean;
   allergens: Allergen[];
+  position: number;
   /** Si se omite, el backend conserva las traducciones que ya tenía */
   translations?: Partial<Record<TranslationLanguage, DishTranslation>>;
 }
@@ -42,6 +43,15 @@ export class AdminApiService {
 
   updateOrderStatus(id: number, status: OrderStatus): Observable<Order> {
     return this.http.patch<Order>(`${this.baseUrl}/orders/${id}/status`, { status });
+  }
+
+  // Avisos de las mesas (camarero, cuenta)
+  getCalls(): Observable<ServiceCall[]> {
+    return this.http.get<ServiceCall[]>(`${this.baseUrl}/calls`);
+  }
+
+  dismissCall(tableId: number, type: ServiceCallType): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/calls/${tableId}/${type}`);
   }
 
   // Categorías

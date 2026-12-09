@@ -6,7 +6,7 @@ import { I18nService } from '../../../../core/i18n/i18n.service';
 import { ApiError } from '../../../../core/models/api-error';
 import { Dish, MenuCategory } from '../../../../core/models/menu';
 import { Order } from '../../../../core/models/order';
-import { PublicTable } from '../../../../core/models/table';
+import { PublicTable, ServiceCallType } from '../../../../core/models/table';
 import { SettingsService } from '../../../../core/settings/settings.service';
 import { ErrorMessage } from '../../../../shared/components/error-message/error-message';
 import { CartPanel } from '../../components/cart-panel/cart-panel';
@@ -47,9 +47,16 @@ export class TablePage implements OnInit {
   protected readonly notes = signal('');
   protected readonly justSent = signal<Order | null>(null);
   private readonly orderIds = signal<number[]>([]);
+  /** Avisos (camarero, cuenta) que el personal todavía no ha atendido */
+  protected readonly pendingCalls = signal<ServiceCallType[]>([]);
+  protected readonly calling = signal<ServiceCallType | null>(null);
 
   protected readonly canOrder = computed(() => this.table()?.active ?? false);
   protected readonly quantityOf = (dishId: number) => this.cart.quantityOf(dishId);
+  protected readonly callTypes = [
+    { type: 'WAITER', label: 'table.callWaiter', done: 'table.waiterCalled' },
+    { type: 'BILL', label: 'table.askBill', done: 'table.billAsked' },
+  ] as const;
 
   constructor() {
     effect(() => {
@@ -74,6 +81,7 @@ export class TablePage implements OnInit {
         this.setMenu(menu);
         this.state.set('ready');
         this.pollOrders();
+        this.pollCalls();
       },
       error: (err: ApiError) => {
         if (err.status === 404) {
@@ -82,6 +90,24 @@ export class TablePage implements OnInit {
           this.error.set(this.i18n.errorMessage(err));
           this.state.set('ready');
         }
+      },
+    });
+  }
+
+  protected callStaff(type: ServiceCallType): void {
+    if (this.calling() || this.pendingCalls().includes(type)) {
+      return;
+    }
+    this.calling.set(type);
+    this.error.set(null);
+    this.api.callStaff(this.token(), type).subscribe({
+      next: () => {
+        this.calling.set(null);
+        this.pendingCalls.update((calls) => [...calls, type]);
+      },
+      error: (err: ApiError) => {
+        this.calling.set(null);
+        this.error.set(this.i18n.errorMessage(err));
       },
     });
   }
@@ -132,7 +158,21 @@ export class TablePage implements OnInit {
 
   private setMenu(menu: MenuCategory[]): void {
     this.menu.set(menu);
-    this.cart.init(this.token(), menu.flatMap((category) => category.dishes));
+    // Los agotados salen en la carta pero no en el carrito
+    this.cart.init(
+      this.token(),
+      menu.flatMap((category) => category.dishes).filter((dish) => dish.available),
+    );
+  }
+
+  /** Cuando el personal atiende un aviso, el botón vuelve a estar disponible. */
+  private pollCalls(): void {
+    timer(0, ORDERS_REFRESH_MS)
+      .pipe(
+        switchMap(() => this.api.getCalls(this.token())),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({ next: (calls) => this.pendingCalls.set(calls), error: () => undefined });
   }
 
   /** Actualiza el estado de los pedidos de este dispositivo cada pocos segundos (RF-09). */

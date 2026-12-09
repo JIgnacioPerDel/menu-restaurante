@@ -15,6 +15,37 @@
   font-size: 0.85rem;
 }
 
+.calls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.call {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  padding: 0.7rem 0.9rem;
+  color: var(--color-warning-text);
+  background: var(--color-warning-bg);
+  border-radius: var(--radius);
+
+  &[data-type='BILL'] {
+    color: var(--color-info-text);
+    background: var(--color-info-bg);
+  }
+
+  .btn {
+    margin-left: auto;
+  }
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
 .tabs {
   display: inline-flex;
   padding: 0.2rem;

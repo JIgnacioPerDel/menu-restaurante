@@ -2,9 +2,10 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { DatePipe } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, merge, switchMap, timer } from 'rxjs';
+import { Subject, forkJoin, merge, switchMap, timer } from 'rxjs';
 import { ApiError } from '../../../../core/models/api-error';
 import { ORDER_STATUS_LABELS, Order, OrderStatus } from '../../../../core/models/order';
+import { ServiceCall, ServiceCallType } from '../../../../core/models/table';
 import { ErrorMessage } from '../../../../shared/components/error-message/error-message';
 import { OrderCard } from '../../components/order-card/order-card';
 import { AdminApiService } from '../../services/admin-api.service';
@@ -27,6 +28,12 @@ export class OrdersPage implements OnInit {
 
   protected readonly scope = signal<'active' | 'history'>('active');
   protected readonly orders = signal<Order[]>([]);
+  /** Mesas que han llamado al camarero o pedido la cuenta */
+  protected readonly calls = signal<ServiceCall[]>([]);
+  protected readonly callLabels: Record<ServiceCallType, string> = {
+    WAITER: 'Llama al camarero',
+    BILL: 'Pide la cuenta',
+  };
   protected readonly error = signal<string | null>(null);
   protected readonly updating = signal<number | null>(null);
   protected readonly lastUpdate = signal<Date | null>(null);
@@ -48,11 +55,14 @@ export class OrdersPage implements OnInit {
   ngOnInit(): void {
     merge(timer(0, REFRESH_MS), this.refresh$)
       .pipe(
-        switchMap(() => this.api.getOrders(this.scope())),
+        switchMap(() => forkJoin({ orders: this.api.getOrders(this.scope()), calls: this.api.getCalls() })),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: (orders) => this.onOrders(orders),
+        next: ({ orders, calls }) => {
+          this.calls.set(calls);
+          this.onOrders(orders);
+        },
         error: (err: ApiError) => this.error.set(err.message),
       });
     this.destroyRef.onDestroy(() => this.title.setTitle('Pedidos'));
@@ -83,6 +93,20 @@ export class OrdersPage implements OnInit {
     });
   }
 
+  protected dismissCall(call: ServiceCall): void {
+    this.calls.update((calls) => calls.filter((c) => c !== call));
+    this.api.dismissCall(call.tableId, call.type).subscribe({
+      next: () => this.refresh$.next(),
+      error: (err: ApiError) => this.error.set(err.message),
+    });
+  }
+
+  /** Minutos que lleva esperando un aviso, según la última actualización. */
+  protected minutesWaiting(call: ServiceCall): number {
+    const now = this.lastUpdate()?.getTime() ?? Date.now();
+    return Math.max(0, Math.floor((now - new Date(call.createdAt).getTime()) / 60_000));
+  }
+
   protected markSeen(id: number): void {
     this.newIds.update((ids) => {
       const next = new Set(ids);
@@ -105,7 +129,8 @@ export class OrdersPage implements OnInit {
         }
       }
       this.knownIds = new Set([...(this.knownIds ?? []), ...orders.map((order) => order.id)]);
-      const pending = this.pendingCount();
+      // En la pestaña cuentan los pedidos pendientes y los avisos de las mesas
+      const pending = this.pendingCount() + this.calls().length;
       this.title.setTitle(pending ? `(${pending}) Pedidos` : 'Pedidos');
     }
   }

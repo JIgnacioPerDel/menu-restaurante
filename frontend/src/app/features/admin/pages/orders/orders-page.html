@@ -15,6 +15,21 @@
 
 <app-error-message [message]="error()" />
 
+@if (calls().length) {
+  <section class="calls" aria-label="Avisos de las mesas">
+    @for (call of calls(); track call.tableId + call.type) {
+      <div class="call" [attr.data-type]="call.type" role="status">
+        <strong>{{ call.tableName }}</strong>
+        <span>{{ callLabels[call.type] }}</span>
+        <span class="muted small">
+          {{ minutesWaiting(call) ? 'hace ' + minutesWaiting(call) + ' min' : 'ahora' }}
+        </span>
+        <button type="button" class="btn btn-sm" (click)="dismissCall(call)">Atendido</button>
+      </div>
+    }
+  </section>
+}
+
 @if (scope() === 'active') {
   <div class="board">
     @for (status of columns; track status) {

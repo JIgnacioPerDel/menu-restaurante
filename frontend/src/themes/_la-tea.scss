@@ -376,6 +376,30 @@ html:root[data-theme='la-tea'] {
     }
   }
 
+  // Agotado: tachado a boli y una nota en rojo, como en la pizarra de un guachinche
+  .sold-out {
+    .dish-head h3,
+    .description {
+      color: color-mix(in srgb, var(--wine) 55%, transparent);
+    }
+
+    .price {
+      color: color-mix(in srgb, var(--ink) 55%, transparent);
+      text-decoration: line-through 2px;
+    }
+  }
+
+  .sold-out-tag {
+    padding: 0;
+    font-family: var(--hand);
+    font-weight: 400;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--mojo-text);
+    background: none;
+    transform: rotate(-4deg);
+  }
+
   // ---------- Mesa ----------
   // En sans: el «1» manuscrito se lee como una barra
   .table-badge {
@@ -388,6 +412,23 @@ html:root[data-theme='la-tea'] {
   .notice {
     padding: 0;
     font-weight: 700;
+  }
+
+  .call-btn {
+    background: color-mix(in srgb, var(--loza) 35%, transparent);
+
+    &.called:disabled {
+      color: var(--ink-deep);
+      background: var(--loza);
+      border-color: transparent;
+      box-shadow: var(--shadow-rest);
+    }
+  }
+
+  .calls-hint {
+    font-family: var(--hand);
+    font-size: 1.3rem;
+    color: var(--ink-deep);
   }
 
   // Lo que ya se ha pedido: una hoja de comanda apoyada en el mantel
