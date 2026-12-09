@@ -12,7 +12,8 @@ La demo arranca como **Guachinche La Tea**, el restaurante inventado de la web d
 
 **Cliente (móvil)**
 - Carta en **4 idiomas** (español, inglés, francés y alemán): elige el del móvil y se puede cambiar arriba. Lo que el restaurante no haya traducido se muestra en español
-- Carta por categorías con precios y los 14 alérgenos de declaración obligatoria
+- Carta por categorías con precios y los 14 alérgenos de declaración obligatoria. Los platos agotados se ven tachados, pero no se pueden pedir
+- Botones **«Llamar al camarero»** y **«Pedir la cuenta»**: el aviso aparece al momento en el panel
 - Al abrir el QR la mesa queda identificada automáticamente
 - Carrito con cantidades, notas por plato («sin cebolla») y nota general
 - El carrito sobrevive a recargas; se pueden hacer varios pedidos por mesa
@@ -20,8 +21,9 @@ La demo arranca como **Guachinche La Tea**, el restaurante inventado de la web d
 
 **Dueño del local (panel `/admin`)**
 - Tablero de pedidos en curso (*Pendiente → En preparación → Listo → Servido*) que se refresca solo y resalta los pedidos nuevos
+- Avisos de las mesas (camarero, cuenta) encima del tablero, con el tiempo que llevan esperando y un botón «Atendido»
 - Historial de pedidos servidos y cancelados
-- Gestión de categorías y platos, con sus traducciones; marcar un plato como agotado con un clic
+- Gestión de categorías y platos, con sus traducciones y su orden en la carta; marcar un plato como agotado con un clic
 - Mesas con su QR: ver, descargar, imprimir y **regenerar** (invalida el QR anterior)
 
 ## Seguridad: separación cliente / panel
