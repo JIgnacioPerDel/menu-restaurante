@@ -23,9 +23,13 @@ Perfil `dev` por defecto: H2 en memoria, datos de demostración y administrador 
 | GET | `/api/public/tables/{token}` | Token de mesa | Datos de la mesa del QR |
 | POST | `/api/public/tables/{token}/orders` | Token de mesa | Crear pedido |
 | GET | `/api/public/tables/{token}/orders?ids=1,2` | Token de mesa | Estado de los pedidos propios |
+| POST | `/api/public/tables/{token}/calls` | Token de mesa | Llamar al camarero o pedir la cuenta (`{"type": "WAITER" \| "BILL"}`) |
+| GET | `/api/public/tables/{token}/calls` | Token de mesa | Avisos de la mesa aún sin atender |
 | POST | `/api/auth/login` | Público | Devuelve un JWT |
 | GET | `/api/admin/orders?scope=active\|history` | ADMIN | Pedidos en curso o historial |
 | PATCH | `/api/admin/orders/{id}/status` | ADMIN | Cambiar estado |
+| GET | `/api/admin/calls` | ADMIN | Avisos pendientes de todas las mesas |
+| DELETE | `/api/admin/calls/{tableId}/{type}` | ADMIN | Marcar un aviso como atendido |
 | GET/POST/PUT/DELETE | `/api/admin/categories[/{id}]` | ADMIN | Categorías |
 | GET/POST/PUT/DELETE | `/api/admin/dishes[/{id}]` | ADMIN | Platos |
 | GET/POST/PUT | `/api/admin/tables[/{id}]` | ADMIN | Mesas |
@@ -50,6 +54,14 @@ Los errores siguen el formato `application/problem+json` (RFC 7807).
 | `RESTAURANT_THEME` | `default` (`la-tea` en `dev`) | Tema visual de las pantallas del cliente |
 | `RESTAURANT_DEMO` | `false` (`true` en `dev`) | Muestra el aviso «Proyecto de demostración» |
 | `RESTAURANT_LANGUAGES` | `es,en,fr,de` | Idiomas que se ofrecen al cliente |
+
+## Avisos de las mesas
+
+«Llamar al camarero» y «Pedir la cuenta» se guardan **solo en memoria** (`ServiceCallService`): son de usar y tirar, caducan a la hora y, si el backend se reinicia, basta con que el cliente vuelva a pulsar. Una mesa tiene como mucho un aviso de cada tipo. Si algún día se ejecutan varias instancias del backend, habría que guardarlos en la base de datos.
+
+## Carta pública
+
+Incluye los platos agotados (`available: false`) para que el cliente los vea tachados; el backend rechaza igualmente pedirlos (422). Los platos se ordenan por `position` (migración `V3`) y, a igual posición, por nombre.
 
 ## Idiomas
 

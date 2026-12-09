@@ -41,6 +41,10 @@ public class Dish extends BaseEntity {
     @Column(nullable = false)
     private boolean available = true;
 
+    /** Orden dentro de la categoría (menor = antes). A igual posición, por nombre. */
+    @Column(nullable = false)
+    private int position;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "dish_allergens", joinColumns = @JoinColumn(name = "dish_id"))
     @Column(name = "allergen", length = 30)
@@ -93,6 +97,14 @@ public class Dish extends BaseEntity {
 
     public void setAvailable(boolean available) {
         this.available = available;
+    }
+
+    public int getPosition() {
+        return position;
+    }
+
+    public void setPosition(int position) {
+        this.position = position;
     }
 
     public Set<Allergen> getAllergens() {

@@ -18,6 +18,7 @@ public record DishResponse(
         BigDecimal price,
         boolean available,
         List<Allergen> allergens,
+        int position,
         @JsonInclude(JsonInclude.Include.NON_NULL) Map<String, DishTranslationDto> translations
 ) {
 }

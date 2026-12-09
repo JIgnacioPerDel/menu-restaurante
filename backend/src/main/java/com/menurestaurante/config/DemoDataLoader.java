@@ -40,6 +40,7 @@ public class DemoDataLoader implements ApplicationRunner {
     private final CategoryRepository categoryRepository;
     private final DishRepository dishRepository;
     private final RestaurantTableRepository tableRepository;
+    private int nextPosition = 1;
 
     public DemoDataLoader(CategoryRepository categoryRepository, DishRepository dishRepository,
                           RestaurantTableRepository tableRepository) {
@@ -156,6 +157,8 @@ public class DemoDataLoader implements ApplicationRunner {
         dish.setPrice(new BigDecimal(price));
         dish.setAllergens(Set.of(allergens));
         dish.setTranslations(translations);
+        // En el orden en que se escriben aquí, que es el de la carta de la web
+        dish.setPosition(nextPosition++);
         dishRepository.save(dish);
     }
 }

@@ -4,6 +4,10 @@ import com.menurestaurante.dto.CreateOrderRequest;
 import com.menurestaurante.dto.MenuCategoryResponse;
 import com.menurestaurante.dto.OrderResponse;
 import com.menurestaurante.dto.PublicTableResponse;
+import com.menurestaurante.dto.ServiceCallRequest;
+import com.menurestaurante.dto.ServiceCallResponse;
+import com.menurestaurante.model.ServiceCallType;
+import com.menurestaurante.service.ServiceCallService;
 import com.menurestaurante.dto.SettingsResponse;
 import com.menurestaurante.config.AppProperties;
 import com.menurestaurante.service.MenuService;
@@ -32,13 +36,15 @@ public class PublicController {
     private final MenuService menuService;
     private final TableService tableService;
     private final OrderService orderService;
+    private final ServiceCallService callService;
     private final AppProperties properties;
 
     public PublicController(MenuService menuService, TableService tableService, OrderService orderService,
-                            AppProperties properties) {
+                            ServiceCallService callService, AppProperties properties) {
         this.menuService = menuService;
         this.tableService = tableService;
         this.orderService = orderService;
+        this.callService = callService;
         this.properties = properties;
     }
 
@@ -69,5 +75,18 @@ public class PublicController {
     @GetMapping("/tables/{token}/orders")
     public List<OrderResponse> myOrders(@PathVariable String token, @RequestParam List<Long> ids) {
         return orderService.findForTable(token, ids);
+    }
+
+    /** Llamar al camarero o pedir la cuenta desde la mesa. */
+    @PostMapping("/tables/{token}/calls")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public ServiceCallResponse call(@PathVariable String token, @Valid @RequestBody ServiceCallRequest request) {
+        return callService.call(token, request.type());
+    }
+
+    /** Avisos de esta mesa que el personal todavía no ha atendido. */
+    @GetMapping("/tables/{token}/calls")
+    public List<ServiceCallType> pendingCalls(@PathVariable String token) {
+        return callService.findTypesForTable(token);
     }
 }

@@ -10,9 +10,7 @@ import java.util.List;
 public interface DishRepository extends JpaRepository<Dish, Long> {
 
     @EntityGraph(attributePaths = "category")
-    List<Dish> findAllByOrderByNameAsc();
-
-    List<Dish> findByAvailableTrueOrderByNameAsc();
+    List<Dish> findAllByOrderByPositionAscNameAsc();
 
     List<Dish> findAllByIdIn(Collection<Long> ids);
 

@@ -33,6 +33,7 @@ public class MenuMapper {
                 dish.getPrice(),
                 dish.isAvailable(),
                 dish.getAllergens().stream().sorted().toList(),
+                dish.getPosition(),
                 translations
         );
     }
@@ -47,6 +48,7 @@ public class MenuMapper {
                 dish.getPrice(),
                 dish.isAvailable(),
                 dish.getAllergens().stream().sorted().toList(),
+                dish.getPosition(),
                 null
         );
     }

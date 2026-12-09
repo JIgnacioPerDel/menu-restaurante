@@ -84,7 +84,8 @@ public class TableService {
         return tableRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Mesa", id));
     }
 
-    private RestaurantTable getByToken(String token) {
+    /** Mesa por su token (activa o no). */
+    public RestaurantTable getByToken(String token) {
         return tableRepository.findByToken(token)
                 .orElseThrow(() -> new ResourceNotFoundException("Mesa no encontrada. Escanea de nuevo el código QR."));
     }

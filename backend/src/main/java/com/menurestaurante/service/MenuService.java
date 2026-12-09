@@ -39,13 +39,14 @@ public class MenuService {
     }
 
     /**
-     * Carta pública: solo platos disponibles y solo categorías con algún plato.
+     * Carta pública: todos los platos, también los agotados (available = false), para que el cliente vea
+     * «Agotado» en vez de no encontrarlos. Solo salen las categorías con algún plato.
      *
      * @param language idioma pedido ("en", "fr"…); si no está soportado o falta la traducción, se usa el español
      */
     public List<MenuCategoryResponse> getPublicMenu(String language) {
         String lang = Languages.resolve(language);
-        Map<Long, List<DishResponse>> dishesByCategory = dishRepository.findByAvailableTrueOrderByNameAsc().stream()
+        Map<Long, List<DishResponse>> dishesByCategory = dishRepository.findAllByOrderByPositionAscNameAsc().stream()
                 .map(dish -> mapper.toPublicResponse(dish, lang))
                 .collect(Collectors.groupingBy(DishResponse::categoryId));
         return categoryRepository.findAllByOrderByPositionAscNameAsc().stream()
@@ -93,7 +94,7 @@ public class MenuService {
     // ---------- Platos ----------
 
     public List<DishResponse> findAllDishes() {
-        return dishRepository.findAllByOrderByNameAsc().stream().map(mapper::toResponse).toList();
+        return dishRepository.findAllByOrderByPositionAscNameAsc().stream().map(mapper::toResponse).toList();
     }
 
     @Transactional
@@ -136,6 +137,9 @@ public class MenuService {
         dish.setDescription(request.description());
         dish.setPrice(request.price());
         dish.setAvailable(request.available());
+        if (request.position() != null) {
+            dish.setPosition(request.position());
+        }
         dish.setAllergens(request.allergens() == null ? Set.of() : request.allergens());
         if (request.translations() != null) {
             Map<String, DishTranslation> translations = new HashMap<>();
