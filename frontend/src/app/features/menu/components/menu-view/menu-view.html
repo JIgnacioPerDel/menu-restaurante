@@ -37,7 +37,8 @@
                   <button type="button" (click)="add.emit(dish)" [attr.aria-label]="i18n.t('menu.addAnother', { name: dish.name })">+</button>
                 </div>
               } @else {
-                <button type="button" class="btn btn-primary btn-sm" (click)="add.emit(dish)">{{ i18n.t('menu.add') }}</button>
+                <!-- Solo el icono: sirve en cualquier idioma y el lector de pantalla lee el nombre del plato -->
+                <button type="button" class="add-btn" (click)="add.emit(dish)" [attr.aria-label]="i18n.t('menu.add', { name: dish.name })">+</button>
               }
             </div>
           }

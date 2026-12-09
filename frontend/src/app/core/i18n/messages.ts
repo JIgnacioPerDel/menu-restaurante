@@ -18,7 +18,7 @@ const es = {
   menu: {
     categories: 'Categorías',
     allergens: 'Alérgenos',
-    add: 'Añadir',
+    add: 'Añadir: {name}',
     addAnother: 'Añadir otro: {name}',
     removeOne: 'Quitar uno: {name}',
     empty: 'La carta todavía no tiene platos.',
@@ -98,7 +98,7 @@ const en: Messages = {
   menu: {
     categories: 'Sections',
     allergens: 'Allergens',
-    add: 'Add',
+    add: 'Add: {name}',
     addAnother: 'Add one more: {name}',
     removeOne: 'Remove one: {name}',
     empty: 'There are no dishes on the menu yet.',
@@ -176,7 +176,7 @@ const fr: Messages = {
   menu: {
     categories: 'Rubriques',
     allergens: 'Allergènes',
-    add: 'Ajouter',
+    add: 'Ajouter : {name}',
     addAnother: 'En ajouter un : {name}',
     removeOne: 'En retirer un : {name}',
     empty: 'La carte n’a pas encore de plats.',
@@ -254,7 +254,7 @@ const de: Messages = {
   menu: {
     categories: 'Rubriken',
     allergens: 'Allergene',
-    add: 'Hinzufügen',
+    add: 'Hinzufügen: {name}',
     addAnother: 'Noch eins: {name}',
     removeOne: 'Eins weniger: {name}',
     empty: 'Die Speisekarte hat noch keine Gerichte.',

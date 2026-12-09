@@ -100,6 +100,22 @@
   flex: none;
 }
 
+.add-btn {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #fff;
+  cursor: pointer;
+  background: var(--color-primary);
+  border: none;
+  border-radius: 50%;
+
+  &:hover {
+    background: var(--color-primary-dark);
+  }
+}
+
 .stepper {
   display: flex;
   align-items: center;
